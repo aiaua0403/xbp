@@ -1,162 +1,170 @@
 @charset "utf-8";
-/* 冒頭でimport */
-@import url('https://fonts.googleapis.com/css?family=Raleway:700&display=swap');
-@import url('https://fonts.googleapis.com/css?family=M+PLUS+Rounded+1c:400,700&display=swap&subset=japanese');
-/* フォントを指定したいところで */
 
-logo img{
-    border-radius: 50%;
-    width: 150px;
-    height: 150px;
-    object-fit: cover; /* 画像のトリミング */
+* {
+  box-sizing: border-box;
 }
 
-logotohome img{
-    border-radius: 70%;
-    width: 70px;
-    height: 70px;
-    object-fit: cover; /* 画像のトリミング */
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
 }
 
-
-
-/* ========== common ========== */
-html, body {
-	font-size: 16px;
-	font-family: sans-serif;
-	color: #393939;
-    margin-left: 15px;
-    margin-bottom: 40px;
-	background: #efefef;
+body {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+  color: #1d1d1f;
+  background: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
+
+a {
+  color: #06c;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+logotohome {
+  display: inline-block;
+  margin: 0 0 18px;
+  vertical-align: middle;
+}
+
+logotohome img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 h1 {
-  position: relative;
-  display: inline-block;
-  padding: 0 55px;
+  margin: 18px 0 24px;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
 }
 
-h1::before, h1::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  display: inline-block;
-  width: 45px;
-  height: 2px;
-  border-top: solid 1px black;
-  border-bottom: solid 1px black;
+h2 {
+  margin: 40px 0 16px;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
-h1::before {
-  left:0;
-}
-h1::after {
-  right: 0;
-}
-h2{
-    margin-left: 1em;
-    margin-top: 1em;
-}
-h3{
-    margin-left: 2em;
-}
-div{
-    margin-top: 1em;
-    margin-left: 3em;
-}
-p{
-    margin-left: 3em;
-}
-span.blackback{
-    text-indent: 3em;
-    background: #393939;
-    color: #efefef;
+h3 {
+  margin: 28px 0 12px;
+  font-size: 1.25rem;
 }
 
-/* ========== 箇条書き ========== */
-ul {
-  box-shadow :0px 0px 3px silver;
-  border: solid 1px whitesmoke;
-  padding: 0.5em 1em 0.5em 2.3em;
-  position: relative;
-  background: #fafafa;
+p,
+div {
+  margin: 1em 0;
 }
 
-ul li {
-  line-height: 1.5;
-  padding: 0.5em 0;
+img,
+iframe {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+ul,
+body > ol:not(.breadcrumb-001) {
+  margin: 20px 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d2d2d7;
+  border-radius: 16px;
+  background: #f5f5f7;
   list-style: none;
 }
 
-ul li::before {
-  content: "・";
-  position: absolute;
-  left : 1em; /*左端からのアイコンまで*/
-  color: gray; /*アイコン色*/
-}
-
-/* ========== 番号箇条書き ========== */
-ol {
-    box-shadow :0px 0px 3px silver;
-  counter-reset:number; /*数字をリセット*/
-  list-style: none; /*数字を一旦消す*/
-  padding:0.5em;
-  background: whitesmoke;
-}
-ol li {
+ul li,
+body > ol:not(.breadcrumb-001) li {
   position: relative;
-  padding-left: 30px;
-  line-height: 1.5em;
-  padding: 0.5em 0.5em 0.5em 30px;
+  margin: 0;
+  padding: 16px 42px 16px 20px;
+  border-bottom: 1px solid #d2d2d7;
+  line-height: 1.5;
 }
 
-ol li::before{
-  /* 以下数字をつける */
-  position: absolute;
-  counter-increment: number;
-  content: counter(number);
-  /*以下数字のデザイン変える*/
-  display:inline-block;
-  background: #e5e5e6;
-  color: rgb(0, 0, 0);/*数字の色*/
-  font-family: 'Avenir','Arial Black','Arial',sans-serif;
-  font-weight:bold;
-  font-size: 15px;
-  border-radius: 50%;
-  left: 0;
-  width: 25px;
-  height: 25px;
-  line-height: 25px;
-  text-align: center;
-  /*以下 上下中央寄せのため*/
-  top: 50%;
-  transform: translateY(-50%);
+ul li:last-child,
+body > ol:not(.breadcrumb-001) li:last-child {
+  border-bottom: 0;
 }
-/*パンくずリスト*/
+
+ul li::before {
+  content: none;
+}
+
+body > ol:not(.breadcrumb-001) li::before {
+  content: none;
+}
+
+ul a,
+body > ol:not(.breadcrumb-001) a {
+  display: block;
+  color: #06c;
+}
+
 .breadcrumb-001 {
-    display: flex;
-    gap: 0 22px;
-    list-style: none;
-    padding: 0;
-    font-size: .9em;
+  display: flex;
+  align-items: center;
+  gap: 0 10px;
+  width: 100vw;
+  margin: 0 0 42px calc(50% - 50vw);
+  padding: 12px max(24px, calc((100vw - 980px) / 2));
+  border-bottom: 1px solid #d2d2d7;
+  background: rgba(245, 245, 247, 0.92);
+  color: #6e6e73;
+  font-size: 0.82rem;
+  list-style: none;
 }
 
 .breadcrumb-001 li {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .breadcrumb-001 li:not(:last-child)::after {
-    display: inline-block;
-    transform: rotate(45deg);
-    width: .3em;
-    height: .3em;
-    margin-left: 10px;
-    border-top: 1px solid #333333;
-    border-right: 1px solid #333333;
-    content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 10px;
+  transform: rotate(45deg);
+  border-top: 1px solid #86868b;
+  border-right: 1px solid #86868b;
+  content: "";
 }
 
 .breadcrumb-001 a {
-    color: #333333;
-    text-decoration: none;
+  color: #6e6e73;
+}
+
+span.blackback {
+  background: #1d1d1f;
+  color: #f5f5f7;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .breadcrumb-001 {
+    margin-bottom: 30px;
+    padding-right: 18px;
+    padding-left: 18px;
+    overflow-x: auto;
+  }
 }
