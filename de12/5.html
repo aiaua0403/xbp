@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="jp">
+<head>
+    <!-- ⑥↓タイトルを変えてみよう -->
+    <title>Yu_バイブコーディング</title>
+    <!-- ⑤スタイルシートの設定をしよう -->
+    <link rel="stylesheet" href="./css/style.css">
+    <!-- h1.htmlからある行をコピペしてくればOK -->
+</head>
+<body>
+<ol class="breadcrumb-001">
+    <li><a href="../index.html">ホーム</a></li>
+    <li><a href="index.html">デザイン演習Ⅰ・Ⅱ</a></li>
+    <li><a href="5.html">バイブコーディング</a></li>
+</ol>
+    <div>
+        <h1>バイブコーディング</h1>
+        <h2>授業・課題管理アプリ</h2>
+        課題と授業を確認できるアプリ。<br>
+        標準的な管理アプリの機能に加え、課題を終わらせるとコインを獲得し、ストアでテーマを購入したり、課題の通知の回数を減らせるようにすることで、<br>
+        課題を終わらせるモチベーションを上げることができる。<br>
+        <h2>実行の様子</h2>
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/_5O-S8BLluk?si=oa2-I-ELIvELsqc5" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <h2>感想</h2>
+        70%程度のものは最初の指示で作ることができるが、完璧なものにしようとすると指示の仕方に工夫が必要になる。<br>
+        自分とAIとで言葉の解釈が違うこともあり、思っていたものと違うことをされることがあり、プログラミングと似通っているところもあると感じた。
+    </div>
+    <div>
+        <h2>指示の内容</h2>
+        <img src="./images/vc/vv1.png" width="20%"><img src="./images/vc/vv2.png" width="20%"><img src="./images/vc/vv3.png" width="20%"><img src="./images/vc/vv4.png" width="20%"><br>
+        <img src="./images/vc/vv5.png" width="20%"><img src="./images/vc/vv6.png" width="20%"><img src="./images/vc/vv7.png" width="20%"><br>
+        大学の課題を管理できるToDoリストアプリを作って<br>
+        月間カレンダーで一覧表示できるようにして<br>
+        課題を終わらせるとコインを獲得し、ストアでテーマを購入したり、課題の通知の回数を減らせるようにして<br>
+        大学の授業時間を設定して通知を飛ばさないようにできるようにして<br>
+        授業時間の設定はマイページの上に設定タブを作ってそこから設定できるようにして<br>
+        課題の量と進行度（何％か）を入力できるようにして<br>
+        進行度は10%刻みに矢印で上下できるようにして。リストで課題を表示させているときは、進行度を変えたり、完了ボタンを表示させて。<br>
+        リストの順番に進行度順と課題の量順を追加して<br>
+        クリスマスなどのイベントがある季節はそのイベントをモチーフにしたテーマを使えるようにして<br>
+        季節の月は購入しなくても選択できるようにして<br>
+        季節のテーマは必ずイベントを象徴するものをどこかにデザインして<br>
+        通知の量はコインで購入しない場合3~5回まで調整できるようにし、コインを購入すると1~5回まで調整できるようにして。<br>また、課題が期限内に終わらなければ通知の量が購入していない状態に戻るようにして<br>
+        授業時間の設定は縦軸に曜日、横軸に時限を表示し、時限の開始、終了時刻を入力できるようにして<br>
+        n限の行の部分に開始・終了時刻を入力できるようにし、それぞれの曜日で授業がある人ない日に〇×をつける方式にして<br>
+        縦軸と横軸を反転させて<br>
+        縦軸にn限、横軸に曜日を表示させて<br>
+        曜日の部分に縦の仕切り線を追加して<br>
+        〇×の横に「詳細を入力」のタブを追加し、単位名と教室とメモを入力できるようにし、課題のリストやカレンダーとは別の新たなリストとカレンダーに表示できるようにして<br>
+        設定で行っていた授業時間の設定を授業タブで行って。それに際してUIも最適化して<br>
+        〇×で詳細を入力するのではなく、+ボタンで授業名や日程、メモを入力する方式にして<br>
+        カレンダーは週間と月間表示を切り替えられるようにして<br>
+        <h2>ソースコード</h2>
+        <pre><code>const STORAGE_KEY = "campus-tasks-v1";
+
+const sampleTasks = [
+  { id: "sample-1", title: "近代文学についてのレポート", course: "日本文学", dueDate: addDays(1), priority: "high", completed: false, createdAt: Date.now() - 3 },
+  { id: "sample-2", title: "第6回 講義ノートのまとめ", course: "心理学入門", dueDate: addDays(2), priority: "medium", completed: false, createdAt: Date.now() - 2 },
+  { id: "sample-3", title: "統計学 小テスト対策", course: "基礎統計学", dueDate: addDays(3), priority: "high", completed: false, createdAt: Date.now() - 1 },
+  { id: "sample-4", title: "グループ発表のスライド作成", course: "メディア論", dueDate: addDays(5), priority: "low", completed: false, createdAt: Date.now() },
+];
+
+const filterLabels = {
+  all: ["すべての課題", "締め切りを確認して、計画的に進めましょう"],
+  today: ["今日やること", "今日が締め切りの課題を確認しましょう"],
+  upcoming: ["これから", "これから取り組む課題をチェックしましょう"],
+  completed: ["完了済み", "ここまでに完了した課題です"],
+};
+
+const priorityLabels = { high: "高い", medium: "ふつう", low: "低い" };
+const ECONOMY_KEY = "campus-tasks-economy-v1";
+const COMPLETION_REWARD = 10;
+const NOTIFICATION_UPGRADE_COST = 80;
+const FREE_REMINDER_MIN = 3;
+const MAX_REMINDERS_PER_DAY = 5;
+const MAX_CLASS_PERIODS = 8;
+const REMINDER_SCHEDULES = {
+  1: [9],
+  2: [9, 19],
+  3: [9, 14, 19],
+  4: [9, 12, 16, 19],
+  5: [9, 11, 14, 17, 19],
+};
+const THEME_CATALOG = [
+  { id: "classic", name: "ラベンダー", description: "いつものやさしい紫色", price: 0 },
+  { id: "ocean", name: "オーシャン", description: "すっきり落ち着くブルー", price: 50 },
+  { id: "rose", name: "ローズ", description: "やわらかく華やかなピンク", price: 50 },
+  { id: "forest", name: "フォレスト", description: "集中できるナチュラルグリーン", price: 50 },
+  { id: "sakura", name: "さくら", description: "春限定の桜色。購入後はいつでも使えます。", price: 50, availableMonths: [2, 3], symbol: "🌸" },
+  { id: "summer", name: "夏祭り", description: "夏限定の涼やかな祭り色。購入後はいつでも使えます。", price: 50, availableMonths: [6, 7], symbol: "🎐" },
+  { id: "halloween", name: "ハロウィン", description: "10月限定のミステリアスな色合い。購入後はいつでも使えます。", price: 50, availableMonths: [9], symbol: "🎃" },
+  { id: "christmas", name: "クリスマス", description: "12月限定のホリデーカラー。購入後はいつでも使えます。", price: 50, availableMonths: [11], symbol: "🎄" },
+];
+const VALID_THEME_IDS = new Set(THEME_CATALOG.map((theme) =&gt; theme.id));
+const WEEKDAYS = [
+  { value: 1, label: "月曜日" },
+  { value: 2, label: "火曜日" },
+  { value: 3, label: "水曜日" },
+  { value: 4, label: "木曜日" },
+  { value: 5, label: "金曜日" },
+  { value: 6, label: "土曜日" },
+  { value: 0, label: "日曜日" },
+];
+
+function isThemeInSeason(theme, month = new Date().getMonth()) {
+  return Array.isArray(theme.availableMonths) &amp;&amp; theme.availableMonths.includes(month);
+}
+
+const elements = {
+  list: document.querySelector("#task-list"),
+  listView: document.querySelector("#list-view"),
+  calendarView: document.querySelector("#calendar-view"),
+  calendarGrid: document.querySelector("#calendar-grid"),
+  empty: document.querySelector("#empty-state"),
+  dialog: document.querySelector("#task-dialog"),
+  shopDialog: document.querySelector("#shop-dialog"),
+  settingsDialog: document.querySelector("#settings-dialog"),
+  classEntryDialog: document.querySelector("#class-entry-dialog"),
+  classEntryForm: document.querySelector("#class-entry-form"),
+  shopItems: document.querySelector("#shop-items"),
+  form: document.querySelector("#task-form"),
+  search: document.querySelector("#search-input"),
+  sortMode: document.querySelector("#sort-mode"),
+  reminderCount: document.querySelector("#reminder-count"),
+  toast: document.querySelector("#toast"),
+};
+
+let toastTimer;
+let tasks = loadTasks();
+let classScheduleMigrationWarning = false;
+let economy = loadEconomy();
+let activeFilter = "all";
+let activeStatus = "all";
+let activeWorkspace = "tasks";
+let sortBy = "dueDate";
+let sortAscending = true;
+let activeView = "list";
+let activeClassView = "list";
+let calendarMode = "month";
+let classCalendarMode = "month";
+let editingTaskId = null;
+let editingClassEntry = null;
+const currentDate = new Date();
+let calendarDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+let classCalendarDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+
+function addDays(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return localDateString(date);
+}
+
+function localDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getCalendarDates(anchorDate, mode) {
+  if (mode === "week") {
+    const monday = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return Array.from({ length: 7 }, (_, index) =&gt; {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      return date;
+    });
+  }
+
+  const year = anchorDate.getFullYear();
+  const month = anchorDate.getMonth();
+  const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cellCount = Math.ceil((firstDayOffset + daysInMonth) / 7) * 7;
+  return Array.from({ length: cellCount }, (_, index) =&gt; new Date(year, month, index - firstDayOffset + 1));
+}
+
+function getCalendarPeriodLabel(anchorDate, mode) {
+  if (mode === "month") {
+    return new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long" }).format(anchorDate);
+  }
+  const dates = getCalendarDates(anchorDate, mode);
+  const start = dates[0];
+  const end = dates[dates.length - 1];
+  const formatDay = (date) =&gt; `${date.getMonth() + 1}月${date.getDate()}日`;
+  const startYear = start.getFullYear();
+  const endYear = end.getFullYear();
+  return startYear === endYear
+    ? `${startYear}年${formatDay(start)}〜${formatDay(end)}`
+    : `${startYear}年${formatDay(start)}〜${endYear}年${formatDay(end)}`;
+}
+
+function shiftCalendarDate(date, mode, direction) {
+  if (mode === "week") {
+    const nextDate = new Date(date);
+    nextDate.setDate(nextDate.getDate() + direction * 7);
+    return nextDate;
+  }
+  const nextDate = new Date(date.getFullYear(), date.getMonth() + direction, 1);
+  const lastDay = new Date(nextDate.getFullYear(), nextDate.getMonth() + 1, 0).getDate();
+  nextDate.setDate(Math.min(date.getDate(), lastDay));
+  return nextDate;
+}
+
+function updateCalendarControls(sectionId, mode, title, anchorDate) {
+  const section = document.querySelector(sectionId);
+  const isWeek = mode === "week";
+  section.setAttribute("aria-label", `${title}の${isWeek ? "週間" : "月間"}カレンダー`);
+  section.querySelector("h3").textContent = getCalendarPeriodLabel(anchorDate, mode);
+  section.querySelector(".calendar-today-button").textContent = isWeek ? "今週" : "今月";
+  const navigationButtons = section.querySelectorAll(".calendar-nav-button");
+  navigationButtons[0].setAttribute("aria-label", isWeek ? "前の週" : "前の月");
+  navigationButtons[1].setAttribute("aria-label", isWeek ? "次の週" : "次の月");
+  section.querySelector(".calendar-grid").setAttribute("aria-label", `${title}カレンダー`);
+  section.querySelector(".calendar-grid").classList.toggle("week-view", isWeek);
+  section.querySelectorAll(".calendar-mode-button").forEach((button) =&gt; {
+    const isActive = button.dataset.calendarMode === mode;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function isValidClockTime(time) {
+  if (typeof time !== "string" || !/^\d{2}:\d{2}$/.test(time)) return false;
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours &gt;= 0 &amp;&amp; hours &lt;= 23 &amp;&amp; minutes &gt;= 0 &amp;&amp; minutes &lt;= 59;
+}
+
+function isValidClassTime(classTime) {
+  return classTime &amp;&amp; Number.isInteger(classTime.day) &amp;&amp; classTime.day &gt;= 0 &amp;&amp; classTime.day &lt;= 6 &amp;&amp;
+    isValidClockTime(classTime.start) &amp;&amp; isValidClockTime(classTime.end) &amp;&amp; classTime.start &lt; classTime.end;
+}
+
+function getStoredClassTimes(value) {
+  if (!Array.isArray(value)) return [];
+  const classTimes = value.filter(isValidClassTime).map(({ day, start, end, period }) =&gt; ({
+    day,
+    start,
+    end,
+    period: Number.isInteger(period) &amp;&amp; period &gt;= 1 &amp;&amp; period &lt;= MAX_CLASS_PERIODS ? period : null,
+  }));
+  return Array.from({ length: 7 }, (_, day) =&gt; {
+    const dayTimes = classTimes
+      .filter((classTime) =&gt; classTime.day === day)
+      .sort((a, b) =&gt; a.start.localeCompare(b.start));
+    const occupiedPeriods = new Set(dayTimes.filter((classTime) =&gt; classTime.period !== null).map((classTime) =&gt; classTime.period));
+    let nextPeriod = 1;
+    return dayTimes.map((classTime) =&gt; {
+      if (classTime.period === null) {
+        while (occupiedPeriods.has(nextPeriod)) nextPeriod += 1;
+        classTime.period = nextPeriod;
+        occupiedPeriods.add(nextPeriod);
+      }
+      return classTime;
+    });
+  }).flat();
+}
+
+function getStoredClassSchedule(value, legacyClassTimes) {
+  if (Array.isArray(value)) {
+    const periods = new Map();
+    value.forEach((item) =&gt; {
+      if (!item || !Number.isInteger(item.period) || item.period &lt; 1 || item.period &gt; MAX_CLASS_PERIODS) return;
+      const start = typeof item.start === "string" ? item.start : "";
+      const end = typeof item.end === "string" ? item.end : "";
+      if ((start || end) &amp;&amp; (!isValidClockTime(start) || !isValidClockTime(end) || start &gt;= end)) return;
+      const days = Array.isArray(item.days)
+        ? [...new Set(item.days.filter((day) =&gt; Number.isInteger(day) &amp;&amp; day &gt;= 0 &amp;&amp; day &lt;= 6))]
+        : [];
+      if (days.length &gt; 0 &amp;&amp; !start) return;
+      periods.set(item.period, { period: item.period, start, end, days });
+    });
+    return {
+      periods: [...periods.values()].sort((a, b) =&gt; a.period - b.period),
+      migrationWarning: false,
+    };
+  }
+
+  const legacyTimes = getStoredClassTimes(legacyClassTimes);
+  const groupedTimes = new Map();
+  legacyTimes.forEach((classTime) =&gt; {
+    if (!groupedTimes.has(classTime.period)) groupedTimes.set(classTime.period, []);
+    groupedTimes.get(classTime.period).push(classTime);
+  });
+  let migrationWarning = false;
+  const periods = [...groupedTimes.entries()].map(([period, times]) =&gt; {
+    times.sort((a, b) =&gt;
+      WEEKDAYS.findIndex((weekday) =&gt; weekday.value === a.day) -
+      WEEKDAYS.findIndex((weekday) =&gt; weekday.value === b.day)
+    );
+    const firstTime = times[0];
+    if (times.some((classTime) =&gt; classTime.start !== firstTime.start || classTime.end !== firstTime.end)) {
+      migrationWarning = true;
+    }
+    return {
+      period,
+      start: firstTime.start,
+      end: firstTime.end,
+      days: [...new Set(times.map((classTime) =&gt; classTime.day))],
+    };
+  }).sort((a, b) =&gt; a.period - b.period);
+  return { periods, migrationWarning };
+}
+
+function getStoredClassDetails(value) {
+  if (!Array.isArray(value)) return [];
+  const details = new Map();
+  value.forEach((item) =&gt; {
+    if (!item || !Number.isInteger(item.period) || item.period &lt; 1 || item.period &gt; MAX_CLASS_PERIODS ||
+      !Number.isInteger(item.day) || item.day &lt; 0 || item.day &gt; 6) return;
+    const detail = {
+      period: item.period,
+      day: item.day,
+      unitName: typeof item.unitName === "string" ? item.unitName.slice(0, 80) : "",
+      classroom: typeof item.classroom === "string" ? item.classroom.slice(0, 80) : "",
+      memo: typeof item.memo === "string" ? item.memo.slice(0, 500) : "",
+    };
+    if (detail.unitName || detail.classroom || detail.memo) {
+      details.set(`${detail.period}-${detail.day}`, detail);
+    }
+  });
+  return [...details.values()];
+}
+
+function loadTasks() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === null) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleTasks));
+      return sampleTasks;
+    }
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed)) throw new Error("保存された課題データの形式が正しくありません。");
+    return parsed.filter((task) =&gt;
+      task &amp;&amp; typeof task.id === "string" &amp;&amp; typeof task.title === "string" &amp;&amp;
+      typeof task.dueDate === "string" &amp;&amp; typeof task.completed === "boolean"
+    ).map((task) =&gt; ({
+      ...task,
+      quantity: Number.isFinite(task.quantity) &amp;&amp; task.quantity &gt;= 0 ? task.quantity : null,
+      unit: typeof task.unit === "string" ? task.unit : "",
+      progress: Number.isFinite(task.progress) ? Math.min(100, Math.max(0, task.progress)) : 0,
+    }));
+  } catch (error) {
+    console.error("課題データを読み込めませんでした。", error);
+    showToast("保存データを読み込めませんでした。ブラウザーの保存設定をご確認ください。");
+    return [];
+  }
+}
+
+function loadEconomy() {
+  try {
+    const stored = localStorage.getItem(ECONOMY_KEY);
+    if (stored === null) {
+      return {
+        coins: 0,
+        themesOwned: ["classic"],
+        activeTheme: "classic",
+        reminderUpgradePurchased: false,
+        reminderCount: FREE_REMINDER_MIN,
+        rewardedTaskIds: [],
+        reminderDate: "",
+        reminderLastSlot: -1,
+        classSchedule: [],
+        classDetails: [],
+      };
+    }
+    const parsed = JSON.parse(stored);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("保存されたコインデータの形式が正しくありません。");
+    }
+    const themesOwned = Array.isArray(parsed.themesOwned)
+      ? [...new Set(parsed.themesOwned.filter((id) =&gt; VALID_THEME_IDS.has(id)))]
+      : ["classic"];
+    if (!themesOwned.includes("classic")) themesOwned.unshift("classic");
+    const activeTheme = THEME_CATALOG.find((theme) =&gt; theme.id === parsed.activeTheme);
+    const reminderUpgradePurchased = parsed.reminderUpgradePurchased === true || parsed.remindersReduced === true;
+    const reminderMinimum = reminderUpgradePurchased ? 1 : FREE_REMINDER_MIN;
+    const savedReminderCount = Number.isInteger(parsed.reminderCount)
+      ? parsed.reminderCount
+      : reminderUpgradePurchased &amp;&amp; parsed.remindersReduced === true ? 1 : FREE_REMINDER_MIN;
+    const classSchedule = getStoredClassSchedule(parsed.classSchedule, parsed.classTimes);
+    classScheduleMigrationWarning = classSchedule.migrationWarning;
+    return {
+      coins: Number.isSafeInteger(parsed.coins) ? Math.max(0, parsed.coins) : 0,
+      themesOwned,
+      activeTheme: activeTheme &amp;&amp; (themesOwned.includes(activeTheme.id) || isThemeInSeason(activeTheme))
+        ? activeTheme.id
+        : "classic",
+      reminderUpgradePurchased,
+      reminderCount: Math.max(reminderMinimum, Math.min(MAX_REMINDERS_PER_DAY, savedReminderCount)),
+      rewardedTaskIds: Array.isArray(parsed.rewardedTaskIds)
+        ? [...new Set(parsed.rewardedTaskIds.filter((id) =&gt; typeof id === "string"))]
+        : [],
+      reminderDate: typeof parsed.reminderDate === "string" ? parsed.reminderDate : "",
+      reminderLastSlot: Number.isInteger(parsed.reminderLastSlot) ? parsed.reminderLastSlot : -1,
+      classSchedule: classSchedule.periods,
+      classDetails: getStoredClassDetails(parsed.classDetails),
+    };
+  } catch (error) {
+    console.error("コインデータを読み込めませんでした。", error);
+    showToast("コインデータを読み込めませんでした。ブラウザーの保存設定をご確認ください。");
+    return {
+      coins: 0,
+      themesOwned: ["classic"],
+      activeTheme: "classic",
+      reminderUpgradePurchased: false,
+      reminderCount: FREE_REMINDER_MIN,
+      rewardedTaskIds: [],
+      reminderDate: "",
+      reminderLastSlot: -1,
+      classSchedule: [],
+      classDetails: [],
+    };
+  }
+}
+
+function saveEconomy() {
+  try {
+    localStorage.setItem(ECONOMY_KEY, JSON.stringify(economy));
+    return true;
+  } catch (error) {
+    console.error("コインデータを保存できませんでした。", error);
+    showToast("コインデータを保存できませんでした。ブラウザーの空き容量をご確認ください。");
+    return false;
+  }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    return true;
+  } catch (error) {
+    console.error("課題データを保存できませんでした。", error);
+    showToast("課題を保存できませんでした。ブラウザーの空き容量をご確認ください。");
+    return false;
+  }
+}
+
+function formatDueDate(dateString) {
+  const date = new Date(`${dateString}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "日付未設定";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((date - today) / 86400000);
+  if (diff === 0) return "今日まで";
+  if (diff === 1) return "明日まで";
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
+function getVisibleTasks() {
+  const query = elements.search.value.trim().toLocaleLowerCase("ja");
+  return tasks
+    .filter((task) =&gt; {
+      if (activeFilter === "today" &amp;&amp; (task.completed || task.dueDate !== localDateString(new Date()))) return false;
+      if (activeFilter === "upcoming" &amp;&amp; (task.completed || task.dueDate &lt;= localDateString(new Date()))) return false;
+      if (activeFilter === "completed" &amp;&amp; !task.completed) return false;
+      if (activeStatus === "pending" &amp;&amp; task.completed) return false;
+      if (activeStatus === "completed" &amp;&amp; !task.completed) return false;
+      return !query || `${task.title} ${task.course || ""}`.toLocaleLowerCase("ja").includes(query);
+    })
+    .sort((a, b) =&gt; {
+      const direction = sortAscending ? 1 : -1;
+      if (sortBy === "dueDate") {
+        const byDate = a.dueDate.localeCompare(b.dueDate);
+        if (byDate !== 0) return byDate * direction;
+      } else if (sortBy === "progress") {
+        const progressA = a.completed ? 100 : a.progress || 0;
+        const progressB = b.completed ? 100 : b.progress || 0;
+        if (progressA !== progressB) return (progressA - progressB) * direction;
+      } else {
+        const hasQuantityA = Number.isFinite(a.quantity);
+        const hasQuantityB = Number.isFinite(b.quantity);
+        if (hasQuantityA !== hasQuantityB) return hasQuantityA ? -1 : 1;
+        if (hasQuantityA &amp;&amp; a.quantity !== b.quantity) return (a.quantity - b.quantity) * direction;
+      }
+      const byDate = a.dueDate.localeCompare(b.dueDate);
+      if (byDate !== 0) return byDate;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+}
+
+function updateSortButton() {
+  const labels = {
+    dueDate: sortAscending ? "締め切り順" : "締め切りが遠い順",
+    progress: sortAscending ? "進行度が低い順" : "進行度が高い順",
+    quantity: sortAscending ? "課題の量が少ない順" : "課題の量が多い順",
+  };
+  document.querySelector("#sort-label").textContent = labels[sortBy];
+}
+
+function createTaskCard(task) {
+  const card = document.createElement("article");
+  card.className = `task-card${task.completed ? " is-completed" : ""}`;
+
+  const completeButton = document.createElement("button");
+  completeButton.type = "button";
+  completeButton.className = "task-complete-button";
+  completeButton.textContent = task.completed ? "戻す" : "完了";
+  completeButton.setAttribute("aria-label", task.completed ? `${task.title}を未完了にする` : `${task.title}を完了にする`);
+  completeButton.setAttribute("aria-pressed", String(task.completed));
+  completeButton.addEventListener("click", () =&gt; toggleTask(task.id));
+
+  const main = document.createElement("div");
+  main.className = "task-main";
+  const title = document.createElement("p");
+  title.className = "task-title";
+  title.textContent = task.title;
+  const course = document.createElement("p");
+  course.className = "task-course";
+  const dot = document.createElement("span");
+  dot.className = "course-dot";
+  dot.setAttribute("aria-hidden", "true");
+  course.append(dot, document.createTextNode(task.course || "授業名なし"));
+  const progress = task.completed ? 100 : Math.min(100, Math.max(0, task.progress || 0));
+  const progressBlock = document.createElement("div");
+  progressBlock.className = "task-progress";
+  const progressLabels = document.createElement("div");
+  progressLabels.className = "task-progress-labels";
+  const progressText = document.createElement("span");
+  progressText.textContent = `進行度 ${progress}%`;
+  const progressControls = document.createElement("span");
+  progressControls.className = "task-progress-controls";
+  const increaseProgress = document.createElement("button");
+  increaseProgress.type = "button";
+  increaseProgress.className = "task-progress-adjust";
+  increaseProgress.textContent = "↑";
+  increaseProgress.setAttribute("aria-label", `${task.title}の進行度を10%上げる`);
+  increaseProgress.disabled = task.completed || progress &gt;= 100;
+  increaseProgress.addEventListener("click", () =&gt; adjustTaskProgress(task.id, 10));
+  const decreaseProgress = document.createElement("button");
+  decreaseProgress.type = "button";
+  decreaseProgress.className = "task-progress-adjust";
+  decreaseProgress.textContent = "↓";
+  decreaseProgress.setAttribute("aria-label", `${task.title}の進行度を10%下げる`);
+  decreaseProgress.disabled = task.completed || progress &lt;= 0;
+  decreaseProgress.addEventListener("click", () =&gt; adjustTaskProgress(task.id, -10));
+  progressControls.append(increaseProgress, decreaseProgress);
+  progressLabels.append(progressText, progressControls);
+  if (task.quantity !== null) {
+    const quantity = document.createElement("span");
+    quantity.className = "task-progress-quantity";
+    quantity.textContent = `量 ${task.quantity}${task.unit ? ` ${task.unit}` : ""}`;
+    progressLabels.append(quantity);
+  }
+  const progressTrack = document.createElement("div");
+  progressTrack.className = "task-progress-track";
+  const progressFill = document.createElement("span");
+  progressFill.style.width = `${progress}%`;
+  progressTrack.append(progressFill);
+  progressBlock.append(progressLabels, progressTrack);
+  main.append(title, course, progressBlock);
+
+  const meta = document.createElement("div");
+  meta.className = "task-meta";
+  const priority = document.createElement("span");
+  priority.className = `priority priority-${task.priority || "medium"}`;
+  priority.textContent = priorityLabels[task.priority] || priorityLabels.medium;
+  const dueDate = document.createElement("span");
+  dueDate.className = "task-date";
+  const isOverdue = !task.completed &amp;&amp; task.dueDate &lt; localDateString(new Date());
+  const isDueToday = task.dueDate === localDateString(new Date());
+  if (isOverdue) dueDate.classList.add("overdue");
+  else if (isDueToday) dueDate.classList.add("due-soon");
+  dueDate.innerHTML = '&lt;svg viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;rect x="3" y="5" width="18" height="16" rx="2"/&gt;&lt;path d="M16 3v4M8 3v4M3 10h18"/&gt;&lt;/svg&gt;';
+  dueDate.append(document.createTextNode(formatDueDate(task.dueDate)));
+  meta.append(priority, dueDate);
+
+  const actions = document.createElement("div");
+  actions.className = "task-actions";
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "edit-task";
+  edit.setAttribute("aria-label", `${task.title}を編集`);
+  edit.textContent = "✎";
+  edit.addEventListener("click", () =&gt; openDialog(task));
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "delete-task";
+  remove.setAttribute("aria-label", `${task.title}を削除`);
+  remove.textContent = "×";
+  remove.addEventListener("click", () =&gt; deleteTask(task.id));
+  actions.append(edit, remove);
+  card.append(completeButton, main, meta, actions);
+  return card;
+}
+
+function render() {
+  const isClassWorkspace = activeWorkspace === "classes";
+  document.querySelector("#tasks-workspace").hidden = isClassWorkspace;
+  document.querySelector("#classes-workspace").hidden = !isClassWorkspace;
+  let currentPageLabel = "課題一覧";
+  if (isClassWorkspace) currentPageLabel = activeClassView === "calendar" ? "授業カレンダー" : "授業一覧";
+  document.querySelector("#breadcrumb-current").textContent = currentPageLabel;
+  document.querySelector("#show-classes").classList.toggle("active", isClassWorkspace);
+  document.querySelector("#show-classes").setAttribute("aria-pressed", String(isClassWorkspace));
+  document.querySelectorAll(".nav-item[data-filter]").forEach((button) =&gt; {
+    button.classList.toggle("active", !isClassWorkspace &amp;&amp; button.dataset.filter === activeFilter);
+  });
+  if (isClassWorkspace) {
+    renderClassWorkspace();
+    return;
+  }
+  const visibleTasks = getVisibleTasks();
+  const isCalendarView = activeView === "calendar";
+  elements.listView.hidden = isCalendarView;
+  elements.calendarView.hidden = !isCalendarView;
+  document.querySelector("#sort-button").hidden = isCalendarView;
+  elements.sortMode.hidden = isCalendarView;
+  document.querySelectorAll(".view-button[data-view]").forEach((button) =&gt; {
+    const isActive = button.dataset.view === activeView;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+
+  if (isCalendarView) {
+    renderCalendar(visibleTasks);
+    return;
+  }
+
+  elements.list.replaceChildren(...visibleTasks.map(createTaskCard));
+  elements.empty.hidden = visibleTasks.length !== 0;
+  document.querySelector("#empty-title").textContent = elements.search.value
+    ? "一致する課題がありません"
+    : activeFilter === "completed" || activeStatus === "completed" ? "完了した課題はまだありません" : "課題はまだありません";
+  document.querySelector("#empty-message").textContent = elements.search.value
+    ? "別のキーワードで検索してみてください。"
+    : "新しい課題を追加して、学習計画を立てましょう。";
+  document.querySelector("#empty-add-button").hidden = Boolean(elements.search.value);
+  document.querySelector("#heading-count").textContent = visibleTasks.length;
+  const [heading, subtitle] = filterLabels[activeFilter];
+  document.querySelector("#list-heading").firstChild.textContent = `${heading} `;
+  document.querySelector("#list-subtitle").textContent = subtitle;
+  document.querySelector("#list-footer").textContent = visibleTasks.length ? `${visibleTasks.length} 件の課題を表示中` : "";
+  updateStats();
+}
+
+function renderCalendar(visibleTasks) {
+  const isWeek = calendarMode === "week";
+  const dates = getCalendarDates(calendarDate, calendarMode);
+  const countableDates = dates.filter((date) =&gt; isWeek
+    || (date.getFullYear() === calendarDate.getFullYear() &amp;&amp; date.getMonth() === calendarDate.getMonth()));
+  const countableDateKeys = new Set(countableDates.map(localDateString));
+  const calendarTasks = visibleTasks.filter((task) =&gt; countableDateKeys.has(task.dueDate));
+  const periodLabel = getCalendarPeriodLabel(calendarDate, calendarMode);
+  updateCalendarControls("#calendar-view", calendarMode, "課題", calendarDate);
+  document.querySelector("#heading-count").textContent = calendarTasks.length;
+  document.querySelector("#calendar-footer").textContent =
+    `${periodLabel}の課題：${calendarTasks.length}件（課題を選ぶと完了状態を切り替えられます）`;
+
+  const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
+  const cells = weekdays.map((weekday, index) =&gt; {
+    const heading = document.createElement("div");
+    heading.className = `calendar-weekday${index === 6 ? " sunday" : ""}${index === 5 ? " saturday" : ""}`;
+    heading.textContent = weekday;
+    return heading;
+  });
+
+  const today = localDateString(new Date());
+
+  dates.forEach((date) =&gt; {
+    const dateKey = localDateString(date);
+    const inMonth = date.getMonth() === calendarDate.getMonth();
+    const dayTasks = visibleTasks.filter((task) =&gt; task.dueDate === dateKey);
+    const cell = document.createElement("div");
+    cell.className = "calendar-day";
+    if (!isWeek &amp;&amp; !inMonth) cell.classList.add("outside-month");
+    if (dateKey === today) cell.classList.add("today");
+    if (date.getDay() === 0) cell.classList.add("sunday");
+    if (date.getDay() === 6) cell.classList.add("saturday");
+    cell.setAttribute("aria-label", `${date.getMonth() + 1}月${date.getDate()}日、課題${dayTasks.length}件`);
+
+    const dayNumber = document.createElement("span");
+    dayNumber.className = "calendar-day-number";
+    dayNumber.textContent = date.getDate();
+    cell.append(dayNumber);
+
+    const taskList = document.createElement("div");
+    taskList.className = "calendar-day-tasks";
+    dayTasks.forEach((task) =&gt; {
+      const taskButton = document.createElement("button");
+      taskButton.type = "button";
+      taskButton.className = `calendar-task${task.completed ? " is-completed" : ""} priority-${task.priority || "medium"}`;
+      taskButton.title = `${task.title}${task.course ? ` — ${task.course}` : ""}`;
+      taskButton.setAttribute("aria-pressed", String(task.completed));
+      taskButton.setAttribute("aria-label", `${task.title}を${task.completed ? "未完了" : "完了"}にする`);
+      const taskTitle = document.createElement("span");
+      taskTitle.className = "calendar-task-title";
+      taskTitle.textContent = task.title;
+      taskButton.append(taskTitle);
+      if (task.course) {
+        const course = document.createElement("span");
+        course.className = "calendar-task-course";
+        course.textContent = task.course;
+        taskButton.append(course);
+      }
+      taskButton.addEventListener("click", () =&gt; toggleTask(task.id));
+      taskList.append(taskButton);
+    });
+    cell.append(taskList);
+    cells.push(cell);
+  });
+
+  elements.calendarGrid.replaceChildren(...cells);
+  updateStats();
+}
+
+function updateStats() {
+  const pending = tasks.filter((task) =&gt; !task.completed);
+  const completed = tasks.filter((task) =&gt; task.completed);
+  const today = localDateString(new Date());
+  const dueToday = pending.filter((task) =&gt; task.dueDate === today).length;
+  document.querySelector("#coin-balance").textContent = economy.coins;
+  document.querySelector("#all-count").textContent = pending.length;
+  document.querySelector("#today-count").textContent = dueToday;
+  document.querySelector("#pending-stat").textContent = pending.length;
+  document.querySelector("#due-today-stat").textContent = dueToday;
+  document.querySelector("#completed-stat").textContent = completed.length;
+
+  const now = new Date();
+  const day = now.getDay();
+  const weekStart = new Date(now);
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 7);
+  const thisWeek = tasks.filter((task) =&gt; {
+    const due = new Date(`${task.dueDate}T00:00:00`);
+    return due &gt;= weekStart &amp;&amp; due &lt; weekEnd;
+  });
+  const weekCompleted = thisWeek.filter((task) =&gt; task.completed).length;
+  const percent = thisWeek.length
+    ? Math.round(thisWeek.reduce((total, task) =&gt; total + (task.completed ? 100 : task.progress || 0), 0) / thisWeek.length)
+    : 0;
+  document.querySelector("#progress-percent").textContent = `${percent}%`;
+  document.querySelector("#progress-fill").style.width = `${percent}%`;
+  document.querySelector("#progress-caption").textContent = `完了 ${weekCompleted} / ${thisWeek.length} 課題`;
+  document.querySelector("#progress-message").textContent = percent === 100 &amp;&amp; thisWeek.length
+    ? "今週の課題をすべて完了！"
+    : "いいペースです！";
+}
+
+function applyTheme(themeId) {
+  if (themeId === "classic") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.dataset.theme = themeId;
+}
+
+function createStoreItem({ name, description, price, priceLabel: customPriceLabel, swatchClass, symbol, buttonText, buttonClass, disabled, onClick }) {
+  const item = document.createElement("article");
+  item.className = "store-item";
+  const top = document.createElement("div");
+  top.className = "store-item-top";
+  const swatch = document.createElement("span");
+  swatch.className = `store-swatch ${swatchClass}`;
+  swatch.setAttribute("aria-hidden", "true");
+  const copy = document.createElement("div");
+  const title = document.createElement("h3");
+  title.textContent = name;
+  const detail = document.createElement("p");
+  detail.textContent = description;
+  if (symbol) swatch.textContent = symbol;
+  copy.append(title, detail);
+  top.append(swatch, copy);
+  const footer = document.createElement("div");
+  footer.className = "store-item-footer";
+  const priceLabel = document.createElement("span");
+  priceLabel.className = "store-price";
+  priceLabel.textContent = customPriceLabel || (price === 0 ? "無料" : `✦ ${price}コイン`);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `store-button${buttonClass ? ` ${buttonClass}` : ""}`;
+  button.textContent = buttonText;
+  button.disabled = disabled;
+  button.addEventListener("click", onClick);
+  footer.append(priceLabel, button);
+  item.append(top, footer);
+  return item;
+}
+
+function renderShop() {
+  document.querySelector("#shop-coin-balance").textContent = economy.coins;
+  const month = new Date().getMonth();
+  const availableThemes = THEME_CATALOG.filter((theme) =&gt;
+    !theme.availableMonths || economy.themesOwned.includes(theme.id) || isThemeInSeason(theme, month)
+  );
+  const items = availableThemes.map((theme) =&gt; {
+    const owned = economy.themesOwned.includes(theme.id);
+    const isActive = economy.activeTheme === theme.id;
+    const isFreeThisSeason = isThemeInSeason(theme, month);
+    const canApply = owned || isFreeThisSeason;
+    return createStoreItem({
+      name: theme.name,
+      description: theme.description,
+      price: theme.price,
+      priceLabel: isFreeThisSeason &amp;&amp; !owned ? "季節限定で無料" : undefined,
+      swatchClass: theme.id,
+      symbol: theme.symbol,
+      buttonText: isActive ? "使用中" : canApply ? "適用する" : "購入する",
+      buttonClass: canApply ? "" : "purchase",
+      disabled: isActive,
+      onClick: () =&gt; canApply ? selectTheme(theme.id) : purchaseTheme(theme),
+    });
+  });
+
+  const notificationItem = createStoreItem({
+    name: "通知回数アップグレード",
+    description: economy.reminderUpgradePurchased
+      ? `1日${economy.reminderCount}回に設定中。1〜5回に変更できます。期限超過の未完了課題があると無料範囲に戻ります。`
+      : "無料では1日3〜5回。購入すると1〜5回に調整できます。期限超過の未完了課題があると無料範囲に戻ります。",
+    price: NOTIFICATION_UPGRADE_COST,
+    priceLabel: economy.reminderUpgradePurchased ? "購入済み" : undefined,
+    swatchClass: "notification-swatch",
+    buttonText: economy.reminderUpgradePurchased ? "購入済み" : "購入する",
+    buttonClass: economy.reminderUpgradePurchased ? "" : "purchase",
+    disabled: economy.reminderUpgradePurchased,
+    onClick: purchaseReminderUpgrade,
+  });
+  notificationItem.classList.add("notification-upgrade");
+  notificationItem.querySelector(".store-swatch").textContent = "◷";
+  elements.shopItems.replaceChildren(...items, notificationItem);
+}
+
+function getClassSchedulePeriod(period) {
+  return economy.classSchedule.find((item) =&gt; item.period === period);
+}
+
+function openClassEntry(entry = null) {
+  elements.classEntryForm.reset();
+  editingClassEntry = entry ? { period: entry.period, day: entry.day } : null;
+  const period = entry ? entry.period : 1;
+  const periodSchedule = getClassSchedulePeriod(period);
+  elements.classEntryForm.elements.period.value = String(period);
+  elements.classEntryForm.elements.start.value = entry ? entry.start : periodSchedule ? periodSchedule.start : "";
+  elements.classEntryForm.elements.end.value = entry ? entry.end : periodSchedule ? periodSchedule.end : "";
+  elements.classEntryForm.querySelectorAll('[name="days"]').forEach((checkbox) =&gt; {
+    checkbox.checked = Boolean(entry &amp;&amp; Number(checkbox.value) === entry.day);
+  });
+  document.querySelector("#class-entry-title").textContent = entry ? "授業を編集" : "授業を追加";
+  document.querySelector("#class-entry-submit").textContent = entry ? "変更を保存" : "授業を保存";
+  if (entry) {
+    elements.classEntryForm.elements.unitName.value = entry.unitName || "";
+    elements.classEntryForm.elements.classroom.value = entry.classroom || "";
+    elements.classEntryForm.elements.memo.value = entry.memo || "";
+  }
+  elements.classEntryDialog.showModal();
+  elements.classEntryForm.elements.unitName.focus();
+}
+
+function saveClassEntry(event) {
+  event.preventDefault();
+  const data = new FormData(elements.classEntryForm);
+  const unitName = String(data.get("unitName")).trim();
+  const period = Number(data.get("period"));
+  const days = [...new Set(data.getAll("days").map(Number))];
+  const start = String(data.get("start"));
+  const end = String(data.get("end"));
+  if (days.length === 0) {
+    showToast("授業がある曜日を1つ以上選んでください");
+    elements.classEntryForm.querySelector('[name="days"]').focus();
+    return;
+  }
+  if (!unitName || !Number.isInteger(period) || period &lt; 1 || period &gt; MAX_CLASS_PERIODS ||
+    days.some((day) =&gt; !WEEKDAYS.some((weekday) =&gt; weekday.value === day)) ||
+    !isValidClockTime(start) || !isValidClockTime(end) || start &gt;= end
+  ) {
+    showToast("授業名、時限、正しい開始・終了時刻を入力してください");
+    return;
+  }
+
+  const nextSchedule = economy.classSchedule.map((item) =&gt; ({ ...item, days: [...item.days] }));
+  let nextDetails = economy.classDetails;
+  if (editingClassEntry) {
+    const previousPeriod = nextSchedule.find((item) =&gt; item.period === editingClassEntry.period);
+    if (previousPeriod) {
+      previousPeriod.days = previousPeriod.days.filter((day) =&gt; day !== editingClassEntry.day);
+    }
+    nextDetails = nextDetails.filter((item) =&gt;
+      item.period !== editingClassEntry.period || item.day !== editingClassEntry.day
+    );
+  }
+
+  const conflicts = days.filter((day) =&gt;
+    nextSchedule.some((item) =&gt; item.period === period &amp;&amp; item.days.includes(day))
+  );
+  if (conflicts.length &gt; 0) {
+    showToast("選択した曜日・時限には授業があります。既存の授業を編集してください");
+    return;
+  }
+
+  let periodSchedule = nextSchedule.find((item) =&gt; item.period === period);
+  if (!periodSchedule) {
+    periodSchedule = { period, start, end, days: [] };
+    nextSchedule.push(periodSchedule);
+  }
+  periodSchedule.start = start;
+  periodSchedule.end = end;
+  periodSchedule.days = [...new Set([...periodSchedule.days, ...days])].sort((a, b) =&gt;
+    WEEKDAYS.findIndex((weekday) =&gt; weekday.value === a) -
+    WEEKDAYS.findIndex((weekday) =&gt; weekday.value === b)
+  );
+  const classroom = String(data.get("classroom")).trim();
+  const memo = String(data.get("memo")).trim();
+  nextDetails = nextDetails.filter((item) =&gt;
+    item.period !== period || !days.includes(item.day)
+  );
+  days.forEach((day) =&gt; nextDetails.push({ period, day, unitName, classroom, memo }));
+
+  const previousSchedule = economy.classSchedule;
+  const previousDetails = economy.classDetails;
+  const isEditing = Boolean(editingClassEntry);
+  economy.classSchedule = nextSchedule.sort((a, b) =&gt; a.period - b.period);
+  economy.classDetails = nextDetails;
+  if (!saveEconomy()) {
+    economy.classSchedule = previousSchedule;
+    economy.classDetails = previousDetails;
+    return;
+  }
+  classScheduleMigrationWarning = false;
+  elements.classEntryDialog.close();
+  if (activeWorkspace === "classes") renderClassWorkspace();
+  showToast(isEditing ? "授業を更新しました" : "授業を追加しました");
+  checkReminders();
+}
+
+function deleteClassEntry(entry) {
+  const previousSchedule = economy.classSchedule;
+  const previousDetails = economy.classDetails;
+  const nextSchedule = previousSchedule.map((item) =&gt; ({ ...item, days: [...item.days] }));
+  const periodSchedule = nextSchedule.find((item) =&gt; item.period === entry.period);
+  if (!periodSchedule || !periodSchedule.days.includes(entry.day)) return;
+  periodSchedule.days = periodSchedule.days.filter((day) =&gt; day !== entry.day);
+  economy.classSchedule = nextSchedule;
+  economy.classDetails = previousDetails.filter((item) =&gt;
+    item.period !== entry.period || item.day !== entry.day
+  );
+  if (!saveEconomy()) {
+    economy.classSchedule = previousSchedule;
+    economy.classDetails = previousDetails;
+    return;
+  }
+  classScheduleMigrationWarning = false;
+  renderClassWorkspace();
+  showToast("授業を削除しました");
+  checkReminders();
+}
+
+function getClassEntries() {
+  const detailsByKey = new Map(economy.classDetails.map((detail) =&gt; [`${detail.period}-${detail.day}`, detail]));
+  return economy.classSchedule.flatMap((periodItem) =&gt;
+    periodItem.days.map((day) =&gt; ({
+      ...periodItem,
+      day,
+      ...(detailsByKey.get(`${periodItem.period}-${day}`) || {}),
+    }))
+  ).sort((a, b) =&gt;
+    WEEKDAYS.findIndex((weekday) =&gt; weekday.value === a.day) -
+      WEEKDAYS.findIndex((weekday) =&gt; weekday.value === b.day) ||
+    a.period - b.period
+  );
+}
+
+function renderClassList() {
+  const entries = getClassEntries();
+  const list = document.querySelector("#class-entry-list");
+  list.replaceChildren(...entries.map((entry) =&gt; {
+    const card = document.createElement("article");
+    card.className = "class-entry";
+    const schedule = document.createElement("div");
+    schedule.className = "class-entry-schedule";
+    const day = document.createElement("strong");
+    day.textContent = WEEKDAYS.find((weekday) =&gt; weekday.value === entry.day).label;
+    const period = document.createElement("span");
+    period.textContent = `${entry.period}限`;
+    const time = document.createElement("span");
+    time.textContent = `${entry.start || "--:--"}〜${entry.end || "--:--"}`;
+    schedule.append(day, period, time);
+
+    const details = document.createElement("div");
+    details.className = "class-entry-details";
+    const title = document.createElement("h3");
+    title.textContent = entry.unitName || "単位名未入力";
+    const classroom = document.createElement("p");
+    classroom.className = "class-entry-classroom";
+    classroom.textContent = entry.classroom || "教室未入力";
+    details.append(title, classroom);
+    if (entry.memo) {
+      const memo = document.createElement("p");
+      memo.className = "class-entry-memo";
+      memo.textContent = entry.memo;
+      details.append(memo);
+    }
+    const actions = document.createElement("div");
+    actions.className = "class-entry-actions";
+    const edit = document.createElement("button");
+    edit.className = "class-entry-action";
+    edit.type = "button";
+    edit.textContent = "編集";
+    edit.setAttribute("aria-label", `${entry.unitName || "授業"}を編集`);
+    edit.addEventListener("click", () =&gt; openClassEntry(entry));
+    const remove = document.createElement("button");
+    remove.className = "class-entry-action delete";
+    remove.type = "button";
+    remove.textContent = "削除";
+    remove.setAttribute("aria-label", `${entry.unitName || "授業"}を削除`);
+    remove.addEventListener("click", () =&gt; deleteClassEntry(entry));
+    actions.append(edit, remove);
+    card.append(schedule, details, actions);
+    return card;
+  }));
+  document.querySelector("#class-empty-state").hidden = entries.length &gt; 0;
+  document.querySelector("#class-list-footer").textContent = entries.length ? `${entries.length}件の授業を表示中` : "";
+}
+
+function renderClassCalendar() {
+  const isWeek = classCalendarMode === "week";
+  const dates = getCalendarDates(classCalendarDate, classCalendarMode);
+  const periodLabel = getCalendarPeriodLabel(classCalendarDate, classCalendarMode);
+  const entries = getClassEntries();
+  const countableDates = dates.filter((date) =&gt; isWeek || date.getMonth() === classCalendarDate.getMonth());
+  const occurrenceCount = countableDates.reduce(
+    (total, date) =&gt; total + entries.filter((entry) =&gt; entry.day === date.getDay()).length,
+    0
+  );
+  updateCalendarControls("#class-calendar-view", classCalendarMode, "授業", classCalendarDate);
+  document.querySelector("#class-calendar-footer").textContent = `${periodLabel}の授業予定：${occurrenceCount}件`;
+
+  const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
+  const cells = weekdays.map((weekday, index) =&gt; {
+    const heading = document.createElement("div");
+    heading.className = `calendar-weekday${index === 6 ? " sunday" : ""}${index === 5 ? " saturday" : ""}`;
+    heading.textContent = weekday;
+    return heading;
+  });
+  const today = localDateString(new Date());
+
+  dates.forEach((date) =&gt; {
+    const dateKey = localDateString(date);
+    const inMonth = date.getMonth() === classCalendarDate.getMonth();
+    const dayEntries = entries.filter((entry) =&gt; entry.day === date.getDay());
+    const cell = document.createElement("div");
+    cell.className = "calendar-day";
+    if (!isWeek &amp;&amp; !inMonth) cell.classList.add("outside-month");
+    if (dateKey === today) cell.classList.add("today");
+    if (date.getDay() === 0) cell.classList.add("sunday");
+    if (date.getDay() === 6) cell.classList.add("saturday");
+    cell.setAttribute("aria-label", `${date.getMonth() + 1}月${date.getDate()}日、授業${dayEntries.length}件`);
+
+    const dayNumber = document.createElement("span");
+    dayNumber.className = "calendar-day-number";
+    dayNumber.textContent = date.getDate();
+    cell.append(dayNumber);
+    const list = document.createElement("div");
+    list.className = "calendar-day-tasks";
+    dayEntries.forEach((entry) =&gt; {
+      const classItem = document.createElement("div");
+      classItem.className = "calendar-class";
+      const time = document.createElement("span");
+      time.className = "calendar-class-time";
+      time.textContent = `${entry.start || "--:--"} ${entry.period}限`;
+      const title = document.createElement("span");
+      title.className = "calendar-task-title";
+      title.textContent = entry.unitName || "単位名未入力";
+      classItem.append(time, title);
+      if (entry.classroom) {
+        const classroom = document.createElement("span");
+        classroom.className = "calendar-task-course";
+        classroom.textContent = entry.classroom;
+        classItem.append(classroom);
+      }
+      if (entry.memo) {
+        const memo = document.createElement("span");
+        memo.className = "calendar-class-memo";
+        memo.textContent = entry.memo;
+        classItem.append(memo);
+      }
+      list.append(classItem);
+    });
+    cell.append(list);
+    cells.push(cell);
+  });
+  document.querySelector("#class-calendar-grid").replaceChildren(...cells);
+}
+
+function renderClassWorkspace() {
+  const isCalendarView = activeClassView === "calendar";
+  document.querySelector("#class-list-view").hidden = isCalendarView;
+  document.querySelector("#class-calendar-view").hidden = !isCalendarView;
+  document.querySelector("#class-schedule-migration-warning").hidden = !classScheduleMigrationWarning;
+  document.querySelectorAll(".class-view-button").forEach((button) =&gt; {
+    const isActive = button.dataset.classView === activeClassView;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+  document.querySelector("#class-view-heading").textContent = isCalendarView ? "授業カレンダー" : "授業一覧";
+  document.querySelector("#class-view-subtitle").textContent = isCalendarView
+    ? "登録した授業を週または月ごとに確認できます。"
+    : "登録した授業の単位名・教室・メモを確認できます。";
+  if (isCalendarView) renderClassCalendar();
+  else renderClassList();
+}
+
+function renderReminderSettings() {
+  const minimum = economy.reminderUpgradePurchased ? 1 : FREE_REMINDER_MIN;
+  const options = [];
+  for (let count = minimum; count &lt;= MAX_REMINDERS_PER_DAY; count += 1) {
+    const option = document.createElement("option");
+    option.value = String(count);
+    option.textContent = `1日${count}回`;
+    options.push(option);
+  }
+  elements.reminderCount.replaceChildren(...options);
+  elements.reminderCount.value = String(economy.reminderCount);
+  document.querySelector("#reminder-setting-description").textContent = economy.reminderUpgradePurchased
+    ? "購入済み：1〜5回から選べます。期限超過の未完了課題があると無料範囲に戻ります。"
+    : "未購入：3〜5回から選べます。アプリ起動中に設定時刻で通知します。";
+}
+
+function saveReminderCount() {
+  const reminderCount = Number(elements.reminderCount.value);
+  const minimum = economy.reminderUpgradePurchased ? 1 : FREE_REMINDER_MIN;
+  if (!Number.isInteger(reminderCount) || reminderCount &lt; minimum || reminderCount &gt; MAX_REMINDERS_PER_DAY) {
+    renderReminderSettings();
+    showToast(`通知回数は1日${minimum}〜${MAX_REMINDERS_PER_DAY}回から選択してください`);
+    return;
+  }
+  const previousReminderCount = economy.reminderCount;
+  economy.reminderCount = reminderCount;
+  if (!saveEconomy()) {
+    economy.reminderCount = previousReminderCount;
+  } else {
+    renderShop();
+    showToast(`通知回数を1日${reminderCount}回に設定しました`);
+  }
+  renderReminderSettings();
+}
+
+function selectTheme(themeId) {
+  const theme = THEME_CATALOG.find((item) =&gt; item.id === themeId);
+  if (!theme || (!economy.themesOwned.includes(themeId) &amp;&amp; !isThemeInSeason(theme))) {
+    showToast("このテーマは現在利用できません");
+    return;
+  }
+  const previousTheme = economy.activeTheme;
+  economy.activeTheme = themeId;
+  if (!saveEconomy()) {
+    economy.activeTheme = previousTheme;
+    return;
+  }
+  applyTheme(themeId);
+  renderShop();
+  showToast("テーマを変更しました");
+}
+
+function purchaseTheme(theme) {
+  if (economy.coins &lt; theme.price) {
+    showToast("コインが足りません。課題を完了して集めましょう。");
+    return;
+  }
+  const previousCoins = economy.coins;
+  const previousOwned = [...economy.themesOwned];
+  const previousTheme = economy.activeTheme;
+  economy.coins -= theme.price;
+  economy.themesOwned.push(theme.id);
+  economy.activeTheme = theme.id;
+  if (!saveEconomy()) {
+    economy.coins = previousCoins;
+    economy.themesOwned = previousOwned;
+    economy.activeTheme = previousTheme;
+    return;
+  }
+  applyTheme(theme.id);
+  updateStats();
+  renderShop();
+  showToast(`${theme.name}テーマを購入しました`);
+}
+
+function purchaseReminderUpgrade() {
+  if (economy.reminderUpgradePurchased) return;
+  if (economy.coins &lt; NOTIFICATION_UPGRADE_COST) {
+    showToast("コインが足りません。課題を完了して集めましょう。");
+    return;
+  }
+  const previousCoins = economy.coins;
+  const previousReminderCount = economy.reminderCount;
+  economy.coins -= NOTIFICATION_UPGRADE_COST;
+  economy.reminderUpgradePurchased = true;
+  economy.reminderCount = 1;
+  if (!saveEconomy()) {
+    economy.coins = previousCoins;
+    economy.reminderUpgradePurchased = false;
+    economy.reminderCount = previousReminderCount;
+    return;
+  }
+  updateStats();
+  renderShop();
+  showToast("通知回数を1〜5回に設定できるようになりました");
+}
+
+function openShop() {
+  renderShop();
+  elements.shopDialog.showModal();
+}
+
+function openSettings() {
+  renderReminderSettings();
+  elements.settingsDialog.showModal();
+}
+
+function toggleTask(id) {
+  const task = tasks.find((item) =&gt; item.id === id);
+  if (!task) return;
+  const previousCompleted = task.completed;
+  const previousProgress = task.progress;
+  const previousProgressBeforeComplete = task.progressBeforeComplete;
+  task.completed = !task.completed;
+  if (task.completed) {
+    task.progressBeforeComplete = task.progress;
+    task.progress = 100;
+  } else {
+    task.progress = Number.isFinite(task.progressBeforeComplete) ? task.progressBeforeComplete : 0;
+    delete task.progressBeforeComplete;
+  }
+  const alreadyRewarded = economy.rewardedTaskIds.includes(task.id);
+  const earnedReward = task.completed &amp;&amp; !alreadyRewarded;
+  if (earnedReward) {
+    economy.coins += COMPLETION_REWARD;
+    economy.rewardedTaskIds.push(task.id);
+  }
+  const tasksSaved = saveTasks();
+  const economySaved = !earnedReward || saveEconomy();
+  if (!tasksSaved || !economySaved) {
+    task.completed = previousCompleted;
+    task.progress = previousProgress;
+    if (previousProgressBeforeComplete === undefined) delete task.progressBeforeComplete;
+    else task.progressBeforeComplete = previousProgressBeforeComplete;
+    if (earnedReward) {
+      economy.coins -= COMPLETION_REWARD;
+      economy.rewardedTaskIds = economy.rewardedTaskIds.filter((id) =&gt; id !== task.id);
+      if (economySaved) saveEconomy();
+    }
+    if (tasksSaved) saveTasks();
+    return;
+  }
+  render();
+  showToast(task.completed
+    ? earnedReward ? `課題を完了！ +${COMPLETION_REWARD}コイン獲得 ✨` : "課題を完了にしました ✓"
+    : "課題を未完了に戻しました");
+}
+
+function adjustTaskProgress(id, amount) {
+  const task = tasks.find((item) =&gt; item.id === id);
+  if (!task || task.completed) return;
+  const previousProgress = task.progress;
+  task.progress = Math.min(100, Math.max(0, task.progress + amount));
+  if (task.progress === previousProgress) return;
+  if (saveTasks()) {
+    render();
+  } else {
+    task.progress = previousProgress;
+  }
+}
+
+function deleteTask(id) {
+  const taskIndex = tasks.findIndex((item) =&gt; item.id === id);
+  if (taskIndex === -1) return;
+  const [task] = tasks.splice(taskIndex, 1);
+  if (saveTasks()) {
+    render();
+    showToast("課題を削除しました");
+  } else {
+    tasks.splice(taskIndex, 0, task);
+  }
+}
+
+function showToast(message) {
+  elements.toast.textContent = message;
+  elements.toast.classList.add("visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() =&gt; elements.toast.classList.remove("visible"), 2800);
+}
+
+function isDuringClass(now) {
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  return economy.classSchedule.some((period) =&gt; {
+    if (!period.days.includes(now.getDay()) || !period.start || !period.end) return false;
+    const [startHour, startMinute] = period.start.split(":").map(Number);
+    const [endHour, endMinute] = period.end.split(":").map(Number);
+    const start = startHour * 60 + startMinute;
+    const end = endHour * 60 + endMinute;
+    return currentMinutes &gt;= start &amp;&amp; currentMinutes &lt; end;
+  });
+}
+
+function resetReminderUpgradeForOverdueTasks(today) {
+  if (!economy.reminderUpgradePurchased || !tasks.some((task) =&gt;
+    !task.completed &amp;&amp; task.dueDate &amp;&amp; task.dueDate &lt; today
+  )) return false;
+  const previousReminderUpgradePurchased = economy.reminderUpgradePurchased;
+  const previousReminderCount = economy.reminderCount;
+  economy.reminderUpgradePurchased = false;
+  economy.reminderCount = Math.max(FREE_REMINDER_MIN, economy.reminderCount);
+  if (!saveEconomy()) {
+    economy.reminderUpgradePurchased = previousReminderUpgradePurchased;
+    economy.reminderCount = previousReminderCount;
+    return false;
+  }
+  renderReminderSettings();
+  renderShop();
+  showToast("期限を過ぎた未完了課題があるため、通知回数を未購入の範囲に戻しました");
+  return true;
+}
+
+function checkReminders() {
+  const now = new Date();
+  const today = localDateString(now);
+  resetReminderUpgradeForOverdueTasks(today);
+  if (document.hidden || isDuringClass(now)) return;
+  const reminderTasks = tasks.filter((task) =&gt; !task.completed &amp;&amp; task.dueDate &amp;&amp; task.dueDate &lt;= addDays(7));
+  if (reminderTasks.length === 0) return;
+
+  if (economy.reminderDate !== today) {
+    economy.reminderDate = today;
+    economy.reminderLastSlot = -1;
+  }
+  const reminderHours = REMINDER_SCHEDULES[economy.reminderCount] || REMINDER_SCHEDULES[FREE_REMINDER_MIN];
+  const dueHour = reminderHours.filter((hour) =&gt; now.getHours() &gt;= hour).pop();
+  if (dueHour === undefined || dueHour &lt;= economy.reminderLastSlot) return;
+
+  economy.reminderLastSlot = dueHour;
+  if (!saveEconomy()) return;
+  showToast(`締め切りが近い課題が${reminderTasks.length}件あります`);
+}
+
+function openDialog(task) {
+  elements.form.reset();
+  editingTaskId = task ? task.id : null;
+  document.querySelector("#dialog-title").textContent = task ? "課題を編集" : "新しい課題を追加";
+  document.querySelector("#task-submit-button").textContent = task ? "変更を保存" : "課題を追加する";
+  const dateInput = elements.form.elements.dueDate;
+  dateInput.min = task ? "" : localDateString(new Date());
+  if (task) {
+    elements.form.elements.title.value = task.title;
+    elements.form.elements.course.value = task.course || "";
+    elements.form.elements.quantity.value = task.quantity === null ? "" : task.quantity;
+    elements.form.elements.unit.value = task.unit || "";
+    elements.form.elements.progress.value = task.completed
+      ? (Number.isFinite(task.progressBeforeComplete) ? task.progressBeforeComplete : 100)
+      : task.progress;
+    elements.form.elements.dueDate.value = task.dueDate;
+    elements.form.elements.priority.value = task.priority || "medium";
+  }
+  elements.dialog.showModal();
+  elements.form.elements.title.focus();
+}
+
+function updateActiveState(selector, attribute, value) {
+  document.querySelectorAll(selector).forEach((button) =&gt; {
+    button.classList.toggle("active", button.dataset[attribute] === value);
+  });
+}
+
+document.querySelectorAll(".nav-item[data-filter]").forEach((button) =&gt; {
+  button.addEventListener("click", () =&gt; {
+    activeWorkspace = "tasks";
+    activeFilter = button.dataset.filter;
+    activeStatus = "all";
+    updateActiveState(".filter-tab", "status", activeStatus);
+    render();
+  });
+});
+document.querySelector("#show-classes").addEventListener("click", () =&gt; {
+  activeWorkspace = "classes";
+  render();
+});
+
+document.querySelectorAll(".filter-tab").forEach((button) =&gt; {
+  button.addEventListener("click", () =&gt; {
+    activeStatus = button.dataset.status;
+    updateActiveState(".filter-tab", "status", activeStatus);
+    render();
+  });
+});
+
+document.querySelectorAll(".view-button[data-view]").forEach((button) =&gt; {
+  button.addEventListener("click", () =&gt; {
+    activeView = button.dataset.view;
+    render();
+  });
+});
+document.querySelectorAll("#task-calendar-mode .calendar-mode-button").forEach((button) =&gt; {
+  button.addEventListener("click", () =&gt; {
+    calendarMode = button.dataset.calendarMode;
+    render();
+  });
+});
+document.querySelectorAll(".class-view-button").forEach((button) =&gt; {
+  button.addEventListener("click", () =&gt; {
+    activeClassView = button.dataset.classView;
+    render();
+  });
+});
+document.querySelectorAll("#class-calendar-mode .calendar-mode-button").forEach((button) =&gt; {
+  button.addEventListener("click", () =&gt; {
+    classCalendarMode = button.dataset.calendarMode;
+    renderClassWorkspace();
+  });
+});
+document.querySelector("#add-class-entry").addEventListener("click", () =&gt; openClassEntry());
+document.querySelector("#empty-class-entry-button").addEventListener("click", () =&gt; openClassEntry());
+document.querySelector("#previous-month").addEventListener("click", () =&gt; {
+  calendarDate = shiftCalendarDate(calendarDate, calendarMode, -1);
+  render();
+});
+document.querySelector("#next-month").addEventListener("click", () =&gt; {
+  calendarDate = shiftCalendarDate(calendarDate, calendarMode, 1);
+  render();
+});
+document.querySelector("#current-month-button").addEventListener("click", () =&gt; {
+  calendarDate = new Date();
+  render();
+});
+document.querySelector("#class-previous-month").addEventListener("click", () =&gt; {
+  classCalendarDate = shiftCalendarDate(classCalendarDate, classCalendarMode, -1);
+  renderClassWorkspace();
+});
+document.querySelector("#class-next-month").addEventListener("click", () =&gt; {
+  classCalendarDate = shiftCalendarDate(classCalendarDate, classCalendarMode, 1);
+  renderClassWorkspace();
+});
+document.querySelector("#class-current-month-button").addEventListener("click", () =&gt; {
+  classCalendarDate = new Date();
+  renderClassWorkspace();
+});
+document.querySelector("#open-task-form").addEventListener("click", () =&gt; openDialog());
+document.querySelector("#empty-add-button").addEventListener("click", () =&gt; openDialog());
+document.querySelector("#close-task-form").addEventListener("click", () =&gt; elements.dialog.close());
+document.querySelector("#cancel-task-form").addEventListener("click", () =&gt; elements.dialog.close());
+elements.dialog.addEventListener("close", () =&gt; {
+  editingTaskId = null;
+});
+elements.classEntryDialog.addEventListener("close", () =&gt; {
+  editingClassEntry = null;
+});
+elements.classEntryForm.addEventListener("submit", saveClassEntry);
+document.querySelector("#close-class-entry").addEventListener("click", () =&gt; elements.classEntryDialog.close());
+document.querySelector("#cancel-class-entry").addEventListener("click", () =&gt; elements.classEntryDialog.close());
+elements.classEntryForm.elements.period.addEventListener("change", (event) =&gt; {
+  const periodSchedule = getClassSchedulePeriod(Number(event.currentTarget.value));
+  elements.classEntryForm.elements.start.value = periodSchedule ? periodSchedule.start : "";
+  elements.classEntryForm.elements.end.value = periodSchedule ? periodSchedule.end : "";
+});
+document.querySelector("#open-shop").addEventListener("click", openShop);
+document.querySelector("#close-shop").addEventListener("click", () =&gt; elements.shopDialog.close());
+document.querySelector("#open-settings").addEventListener("click", openSettings);
+document.querySelector("#close-settings").addEventListener("click", () =&gt; elements.settingsDialog.close());
+elements.reminderCount.addEventListener("change", saveReminderCount);
+elements.sortMode.addEventListener("change", () =&gt; {
+  sortBy = elements.sortMode.value;
+  sortAscending = sortBy === "dueDate";
+  updateSortButton();
+  render();
+});
+document.querySelector("#sort-button").addEventListener("click", () =&gt; {
+  sortAscending = !sortAscending;
+  updateSortButton();
+  render();
+});
+document.querySelector(".notification-button").addEventListener("click", () =&gt; {
+  const reminders = tasks.filter((task) =&gt; !task.completed &amp;&amp; task.dueDate &amp;&amp; task.dueDate &lt;= addDays(7)).length;
+  showToast(reminders
+    ? `締め切りが近い課題は${reminders}件です。通知は1日${economy.reminderCount}回です。`
+    : "締め切りが近い課題はありません");
+});
+elements.search.addEventListener("input", render);
+elements.form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+  if (!elements.form.reportValidity()) return;
+  const data = new FormData(elements.form);
+  const enteredQuantity = String(data.get("quantity")).trim();
+  const values = {
+    title: String(data.get("title")).trim(),
+    course: String(data.get("course")).trim(),
+    quantity: enteredQuantity === "" ? null : Number(enteredQuantity),
+    unit: enteredQuantity === "" ? "" : String(data.get("unit")).trim(),
+    progress: Number(data.get("progress")),
+    dueDate: String(data.get("dueDate")),
+    priority: String(data.get("priority")),
+  };
+  if (!values.title) {
+    elements.form.elements.title.setCustomValidity("課題名を入力してください。");
+    elements.form.elements.title.reportValidity();
+    elements.form.elements.title.addEventListener("input", () =&gt; elements.form.elements.title.setCustomValidity(""), { once: true });
+    return;
+  }
+
+  if (editingTaskId) {
+    const task = tasks.find((item) =&gt; item.id === editingTaskId);
+    if (!task) {
+      showToast("編集する課題が見つかりませんでした");
+      elements.dialog.close();
+      return;
+    }
+    const previousTask = { ...task };
+    Object.assign(task, values);
+    if (task.completed) {
+      task.progressBeforeComplete = values.progress;
+      task.progress = 100;
+    } else {
+      delete task.progressBeforeComplete;
+    }
+    if (saveTasks()) {
+      elements.form.reset();
+      elements.dialog.close();
+      editingTaskId = null;
+      render();
+      showToast("課題を更新しました");
+    } else {
+      Object.assign(task, previousTask);
+    }
+    return;
+  }
+
+  const task = {
+    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    ...values,
+    completed: false,
+    createdAt: Date.now(),
+  };
+  tasks.unshift(task);
+  if (saveTasks()) {
+    elements.form.reset();
+    elements.dialog.close();
+    editingTaskId = null;
+    activeFilter = "all";
+    activeStatus = "all";
+    updateActiveState(".nav-item", "filter", activeFilter);
+    updateActiveState(".filter-tab", "status", activeStatus);
+    elements.search.value = "";
+    render();
+    showToast("新しい課題を追加しました ✨");
+  } else {
+    tasks.shift();
+  }
+});
+
+document.addEventListener("keydown", (event) =&gt; {
+  if (event.key === "/" &amp;&amp; !elements.dialog.open &amp;&amp; !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    elements.search.focus();
+  }
+});
+
+document.querySelector("#today-date").textContent = new Intl.DateTimeFormat("ja-JP", {
+  year: "numeric", month: "long", day: "numeric", weekday: "short",
+}).format(new Date());
+
+applyTheme(economy.activeTheme);
+render();
+checkReminders();
+window.setInterval(checkReminders, 60 * 1000);
+document.addEventListener("visibilitychange", checkReminders);
+</code></pre>
+    </div>
+</body>
